@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Professions - Que veux-tu être?</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">Les Professions</span>
+            </div>
+            <div class="progress-info">
+                <span id="xp-display">⭐ 0 XP</span>
+                <span id="streak-display">🔥 0</span>
+                <span id="hearts-display">❤️ 5</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="welcome-screen" class="screen active">
+                <div class="welcome-card">
+                    <div class="welcome-emoji">🇫🇷</div>
+                    <h1>Bonjour! 👋</h1>
+                    <h2 class="gradient-text">Que veux-tu être?</h2>
+                    <p class="subtitle">Apprends 12 mots de professions en français!</p>
+                    
+                    <div class="welcome-features">
+                        <div class="feature-card">
+                            <span class="feature-icon">📚</span>
+                            <span class="feature-title">Vocabulaire</span>
+                            <span class="feature-desc">12 Mots</span>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🧠</span>
+                            <span class="feature-title">Quiz</span>
+                            <span class="feature-desc">10 Questions</span>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🎯</span>
+                            <span class="feature-title">Devine</span>
+                            <span class="feature-desc">Qui suis-je?</span>
+                        </div>
+                    </div>
+
+                    <button id="start-btn" class="btn-primary pulse">
+                        <span>Commencer!</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    
+                    <p class="tip-text">💡 Tip: Complete all sections to earn max XP!</p>
+                </div>
+            </section>
+
+            <section id="vocabulary-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" onclick="showScreen('welcome-screen')">←</button>
+                    <h2>Vocabulaire</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="vocab-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard">
+                        <div class="flashcard-front">
+                            <span class="flashcard-emoji" id="card-emoji">👨‍⚕️</span>
+                            <h3 id="card-word">Médecin</h3>
+                            <button class="btn-listen" id="listen-btn" onclick="event.stopPropagation(); speakWord(currentWord.french)">
+                                <span class="listen-icon">🔊</span>
+                                <span class="listen-text">Écouter</span>
+                            </button>
+                            <p class="card-hint">Tap card to see English</p>
+                        </div>
+                        <div class="flashcard-back">
+                            <span class="flashcard-emoji-small" id="card-emoji-back">👨‍⚕️</span>
+                            <h3 id="card-translation">Doctor</h3>
+                            <p class="card-example" id="card-example">"Le médecin soigne les patients."</p>
+                            <p class="card-example-en" id="card-example-en">"The doctor treats the patients."</p>
+                            <div class="card-tips">
+                                <span class="tip">👨‍⚕️ Doctor</span>
+                                <span class="tip">🏥 Hospital</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flashcard-controls">
+                    <button class="btn-control" onclick="prevCard()">←</button>
+                    <div class="card-counter">
+                        <span id="card-counter">1 / 12</span>
+                        <div class="difficulty-dots" id="difficulty-dots"></div>
+                    </div>
+                    <button class="btn-control" onclick="nextCard()">→</button>
+                </div>
+
+                <div class="flashcard-actions">
+                    <button class="btn-difficult" onclick="markDifficult()">
+                        <span>❌</span>
+                        <span>Don't Know</span>
+                    </button>
+                    <button class="btn-know" onclick="markKnow()">
+                        <span>✅</span>
+                        <span>Know It!</span>
+                    </button>
+                </div>
+
+                <button class="btn-secondary" id="finish-vocab-btn" onclick="startQuiz()">
+                    <span>Continue to Quiz</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </section>
+
+            <section id="quiz-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" onclick="showScreen('vocabulary-screen')">←</button>
+                    <h2>🧠 Quiz Time!</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="quiz-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-container">
+                    <div class="quiz-question" id="quiz-question">
+                        <span class="question-number" id="question-number">Q1</span>
+                        <p class="question-text">What is "Médecin" in English?</p>
+                    </div>
+
+                    <div class="quiz-options" id="quiz-options"></div>
+
+                    <div class="quiz-feedback" id="quiz-feedback">
+                        <span class="feedback-icon" id="feedback-icon">✓</span>
+                        <span class="feedback-text" id="feedback-text"></span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="next-question-btn" onclick="nextQuestion()" style="display: none;">
+                    <span>Next Question</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </section>
+
+            <section id="guess-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" onclick="showScreen('quiz-screen')">←</button>
+                    <h2>🎯 Qui suis-je?</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="guess-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="guess-container">
+                    <div class="clue-card">
+                        <span class="clue-emoji" id="clue-emoji">🏥</span>
+                        <p class="clue-text" id="clue-text">"Je travaille à l'hôpital."</p>
+                        <p class="clue-hint" id="clue-hint">I work at a hospital.</p>
+                        <button class="btn-listen-clue" onclick="speakClue(document.getElementById('clue-text').textContent)">
+                            🔊 Écouter l'indice
+                        </button>
+                    </div>
+
+                    <div class="guess-options" id="guess-options"></div>
+
+                    <div class="guess-score">
+                        <span class="score-item">🎯 <span id="guess-correct">0</span></span>
+                        <span class="score-item">❌ <span id="guess-wrong">0</span></span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="next-clue-btn" onclick="nextClue()" style="display: none;">
+                    <span>Next Clue</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </section>
+
+            <section id="summary-screen" class="screen">
+                <div class="summary-card">
+                    <div class="summary-emoji" id="summary-emoji">🏆</div>
+                    <h1 class="gradient-text">Fantastique!</h1>
+                    <h2 id="summary-title">Outstanding work!</h2>
+                    
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="total-xp">0</span>
+                            <span class="stat-label">Total XP</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="correct-answers">0</span>
+                            <span class="stat-label">Correct</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="words-learned">0</span>
+                            <span class="stat-label">Words</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-display">
+                        <h3>Your Progress</h3>
+                        <div class="progress-item">
+                            <span class="progress-label">Vocabulary</span>
+                            <div class="progress-bar-large">
+                                <div class="progress-fill-large" id="vocab-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-percent" id="vocab-percent">0%</span>
+                        </div>
+                        <div class="progress-item">
+                            <span class="progress-label">Quiz</span>
+                            <div class="progress-bar-large">
+                                <div class="progress-fill-large" id="quiz-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-percent" id="quiz-percent">0%</span>
+                        </div>
+                        <div class="progress-item">
+                            <span class="progress-label">Guess Game</span>
+                            <div class="progress-bar-large">
+                                <div class="progress-fill-large" id="guess-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-percent" id="guess-percent">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-actions">
+                        <button class="btn-primary pulse" onclick="restartGame()">
+                            <span>Rejouer</span>
+                            <span>🔄</span>
+                        </button>
+                        <button class="btn-secondary" onclick="showScreen('welcome-screen')">
+                            <span>Accueil</span>
+                            <span>🏠</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p class="footer-text">©2026 ИП Громова Анна Александровна, ИНТЕРАКТИВНАЯ ШКОЛА <span class="tm">МУДРО</span>™ (товарный знак зарегистрирован)</p>
+        </footer>
+    </div>
+
+    <script src="vocabulary.js"></script>
+    <script src="guess-game.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
